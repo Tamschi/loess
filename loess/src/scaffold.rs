@@ -238,10 +238,7 @@ where
 	}
 }
 
-impl<S: PeekFrom, C: Repetition> PopParsedFrom for UpTo<S, C>
-where
-	C::Stepper: PeekNextFrom,
-{
+impl<S: PeekFrom, C: Repetition> PopParsedFrom for UpTo<S, C> {
 	type Parsed = C::Projected;
 
 	fn pop_parsed_from(
