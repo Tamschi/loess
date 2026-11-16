@@ -13,7 +13,7 @@ pub mod __ {
 		cell::Cell,
 		clone::Clone,
 		compile_error, concat,
-		convert::{From, Infallible},
+		convert::From,
 		debug_assert, debug_assert_eq, debug_assert_matches,
 		default::Default,
 		iter::Extend,

@@ -7,7 +7,7 @@
 use std::{
 	any::type_name,
 	collections::VecDeque,
-	convert::{Infallible, identity},
+	convert::identity,
 	iter::{self, once},
 	marker::PhantomData,
 	ops::ControlFlow::{self, Break, Continue},
@@ -30,13 +30,13 @@ pub mod scoped;
 
 /// Doesn't fail to parse but emits an [`Error`] with the given [`ConstErrorPriority`] for any unconsumed tokens in [`Input`] after `T`.
 pub(crate) enum Exhaustive<T, P: ConstErrorPriority> {
-	_Vacant(PhantomData<(T, P)>, Infallible),
+	_Vacant(PhantomData<(T, P)>, !),
 }
 
 /// Always succeeds peeks.
 pub enum Optimistic<T> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<T>, Infallible),
+	_Vacant(PhantomData<T>, !),
 }
 
 impl<T> PeekFrom for Optimistic<T> {
@@ -98,13 +98,13 @@ impl<P: ConstErrorPriority> PopParsedFrom for EndOfInput<P> {
 /// Often implicit via <code>impl [`PopParsedFrom`]</code>.
 pub enum ToEnd<C: ?Sized> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<C>, Infallible),
+	_Vacant(PhantomData<C>, !),
 }
 
 /// Greedy parsing of <code>C: [`Repetition`]</code>.
 pub enum Greedy<C: ?Sized> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<C>, Infallible),
+	_Vacant(PhantomData<C>, !),
 }
 
 //TODO: Use this also for Separated and Delimited.
@@ -730,7 +730,7 @@ impl<T: PopParsedFrom, D: PopParsedFrom + PeekFrom> PopParsedFrom for Delimited<
 /// Wraps around other <code>C: [`Repetition`]</code> to constrain item count.
 pub enum RepeatCount<C, const MIN: usize, const MAX: usize> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<C>, Infallible),
+	_Vacant(PhantomData<C>, !),
 }
 
 impl<C: Repetition, const MIN: usize, const MAX: usize> Repetition for RepeatCount<C, MIN, MAX> {
@@ -781,7 +781,7 @@ where
 // /// Transparent to errors only during the initial attempt.
 // pub enum Slide<T> {
 // 	#[expect(missing_docs)]
-// 	_Vacant(PhantomData<T>, Infallible),
+// 	_Vacant(PhantomData<T>, !),
 // }
 
 // impl<T: PopParsedFrom + PeekFrom> PopParsedFrom for Slide<T> {
@@ -803,7 +803,7 @@ where
 /// <code>[Break] => [Continue]</code>
 pub enum Try<T: ?Sized> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<T>, Infallible),
+	_Vacant(PhantomData<T>, !),
 }
 
 impl<T: ?Sized + PeekFrom> PeekFrom for Try<T> {
@@ -828,7 +828,7 @@ impl<T: ?Sized + PopParsedFrom> PopParsedFrom for Try<T> {
 /// <code>[None] => [Some]\([Default]::default())</code>
 pub enum OrDefault<T: ?Sized> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<T>, Infallible),
+	_Vacant(PhantomData<T>, !),
 }
 
 impl<T: ?Sized + PeekFrom> PeekFrom for OrDefault<T> {
@@ -863,7 +863,7 @@ where
 /// //TODO: ReplaceWith `RealignAfter`
 pub enum OnErrSkipPast<T: ?Sized, D: ?Sized> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<T>, PhantomData<D>, Infallible),
+	_Vacant(PhantomData<T>, PhantomData<D>, !),
 }
 
 impl<T: ?Sized + PeekFrom, D: ?Sized> PeekFrom for OnErrSkipPast<T, D> {

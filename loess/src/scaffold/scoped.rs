@@ -1,4 +1,4 @@
-use std::{any::type_name, convert::Infallible, marker::PhantomData, ops::ControlFlow};
+use std::{any::type_name, marker::PhantomData, ops::ControlFlow};
 
 use crate::{PeekFrom, PopParsedFrom};
 
@@ -16,7 +16,7 @@ pub trait Scope {
 /// Checks whether in scope `S`. Panics if parsed when not!
 pub enum In<S: ?Sized + Scope> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<S>, Infallible),
+	_Vacant(PhantomData<S>, !),
 }
 
 impl<S: ?Sized + Scope> PeekFrom for In<S>
@@ -55,7 +55,7 @@ where
 /// Checks whether in scope `S`. Panics if parsed when not!
 pub enum InElse<S: ?Sized + Scope, Else: ?Sized> {
 	#[expect(missing_docs)]
-	_Vacant(PhantomData<S>, PhantomData<Else>, Infallible),
+	_Vacant(PhantomData<S>, PhantomData<Else>, !),
 }
 
 impl<S: ?Sized + Scope, Else: ?Sized> PeekFrom for InElse<S, Else>

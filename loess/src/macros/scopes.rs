@@ -9,14 +9,14 @@ macro_rules! scopes {
         $(#[$($attrs)*])*
 		pub enum $name<T: ?$crate::__::Sized> {
 			#[expect(missing_docs)]
-			_Vacant($crate::__::PhantomData<T>, $crate::__::Infallible),
+			_Vacant($crate::__::PhantomData<T>, !),
 		}
 
 		$(
             #[doc = $crate::__::concat!("Inverse [`Scope`](`", $crate::__::stringify!($crate::__::Scope), "`) of [`", $crate::__::stringify!($name), "`].")]
             pub enum $not_name<T: ?$crate::__::Sized> {
                 #[expect(missing_docs)]
-                _Vacant($crate::__::PhantomData<T>, $crate::__::Infallible),
+                _Vacant($crate::__::PhantomData<T>, !),
             }
         )?
 
