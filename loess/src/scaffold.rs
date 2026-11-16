@@ -107,6 +107,12 @@ pub enum Greedy<C: ?Sized> {
 	_Vacant(PhantomData<C>, !),
 }
 
+/// (Exhaustive) parsing of <code>C: [`Repetition`] = [`TokenStream`]</code> that stops at optional <code>S: PeekFrom</code>.
+pub enum UpTo<S: ?Sized, C: ?Sized = TokenStream> {
+	#[expect(missing_docs)]
+	_Vacant(PhantomData<S>, PhantomData<C>, !),
+}
+
 //TODO: Use this also for Separated and Delimited.
 /// Flexible [`Stepper`]-based parsing of items used by [`Greedy`] and [`ToEnd`].
 ///
@@ -211,6 +217,47 @@ where
 			}
 			let len_before = input.len();
 			let Some(item) = stepper.peek_pop_next_from(input, errors)? else {
+				stop = true;
+				return Continue(None);
+			};
+
+			if input.len() == len_before {
+				errors.push(Error::new(
+					ErrorPriority::UNCONSUMED_INPUT,
+					format!(
+						"{} looped without consuming input. (This likely implies a faulty grammar.)",
+						type_name::<Self>()
+					),
+					input.drain_spans(..),
+				));
+				stop = true;
+			}
+
+			Continue(Some(item))
+		})
+	}
+}
+
+impl<S: PeekFrom, C: Repetition> PopParsedFrom for UpTo<S, C>
+where
+	C::Stepper: PeekNextFrom,
+{
+	type Parsed = C::Projected;
+
+	fn pop_parsed_from(
+		input: &mut Input,
+		errors: &mut Errors,
+	) -> ControlFlow<Option<Self::Parsed>, Option<Self::Parsed>> {
+		let mut stepper = C::Stepper::default();
+		let mut stop = false;
+
+		//TODO: Revise error emission wrt constraint errors!
+		C::collect_repeats(input, errors, &mut |input, errors| {
+			if stop || input.is_empty() || S::peek_from(input) {
+				return Continue(None);
+			}
+			let len_before = input.len();
+			let Some(item) = stepper.pop_next_from(input, errors)? else {
 				stop = true;
 				return Continue(None);
 			};
